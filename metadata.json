@@ -1,0 +1,6 @@
+{
+  "name": "LvaraInventory",
+  "description": "Aplikasi web ERP Inventory & Warehouse Management dengan sistem multi-role, analitik gudang mendalam, AI Prompt Bar, serta export laporan Excel dan PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

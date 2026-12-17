@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --font-pixel: var(--font-pixel), monospace;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), monospace;
+}
+
+:root {
+  --bg-hero-grid: #F8FAFC;
+  --bg-section-cobalt: #2563EB;
+  --bg-card-ice: #EFF6FF;
+  --accent-sky: #93C5FD;
+  --pixel-outline-navy: #0F172A;
+  --ink-primary: #0F172A;
+  --ink-secondary: #475569;
+  --ink-on-blue: #FFFFFF;
+}
+
+.bg-hero-microgrid {
+  background-color: #F8FAFC;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
