@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { FileSpreadsheet, FileText, CheckCircle2, Printer, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import AdminTab from '@/components/AdminTab';
@@ -38,10 +39,35 @@ export default function HomePage() {
   const [toast, setToast] = useState<string | null>(null);
   const hasLoadedStorage = useRef(false);
 
-  // Hydrate from localStorage on client mount
+  // Hydrate from SQLite (/api/store) with localStorage fallback on client mount
   useEffect(() => {
     let cancelled = false;
-    queueMicrotask(() => {
+    async function hydrate() {
+      try {
+        const res = await fetch('/api/store', { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as { ok: boolean; store?: LvaraStore };
+          if (
+            !cancelled &&
+            data.ok &&
+            data.store &&
+            Array.isArray(data.store.items) &&
+            Array.isArray(data.store.users)
+          ) {
+            setStore(data.store);
+            try {
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.store));
+            } catch {
+              // Ignore quota errors
+            }
+            hasLoadedStorage.current = true;
+            return;
+          }
+        }
+      } catch {
+        // Fallback to localStorage below
+      }
+
       if (cancelled) return;
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -52,17 +78,19 @@ export default function HomePage() {
           }
         }
       } catch {
-        // Fallback to initial realistic seed data
+        // Keep initial seed data
       } finally {
         hasLoadedStorage.current = true;
       }
-    });
+    }
+
+    hydrate();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Auto-persist every state update to localStorage
+  // Auto-persist every state update to localStorage and SQLite
   useEffect(() => {
     if (!hasLoadedStorage.current) return;
     try {
@@ -70,6 +98,14 @@ export default function HomePage() {
     } catch {
       // Ignore storage quota errors
     }
+
+    fetch('/api/store', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ store }),
+    }).catch(() => {
+      // Ignore offline errors; localStorage remains in sync
+    });
   }, [store]);
 
   const showToast = (msg: string) => {
@@ -704,8 +740,15 @@ export default function HomePage() {
             </span>
             <span>· ERP Inventory &amp; Warehouse Management</span>
           </div>
-          <div>
-            Penyimpanan lokal aktif · Demo Admin (PIN 1111) &amp; Super Admin (PIN 9999)
+          <div className="flex flex-wrap items-center gap-3">
+            <span>SQLite &amp; penyimpanan lokal aktif · Demo Admin (PIN 1111) &amp; Super Admin (PIN 9999)</span>
+            <span aria-hidden="true">·</span>
+            <Link
+              href="/tampilan-asset"
+              className="font-semibold text-[#2563EB] hover:underline"
+            >
+              Tampilan Asset
+            </Link>
           </div>
         </div>
       </footer>
